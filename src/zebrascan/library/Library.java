@@ -1,7 +1,7 @@
 package zebrascan.library;
 
 import zebrascan.adt.*;
-import zebrascan.model.*;
+import zebrascan.model.Spectrum;
 
 /**
  * Stores reference spectra and indexes them by medicine name and main peak
@@ -10,31 +10,80 @@ import zebrascan.model.*;
 public class Library {
 
 	// Groups the spectrum by medicine name.
-	private final DictionaryInterface<String, LinkedBag<Spectrum>> byMedName = new HashTable<>();
-	// Index the spectrum by main peak.
+	private final DictionaryInterface<String, LinkedBag<Spectrum>> byMedName = new HashedDictionary<>();
+	// Indexes the spectrum by main peak.
 	private final SearchTreeInterface<Double, Spectrum> byMainPeak = new BinarySearchTree<>();
+	// Keeps every registered spectrum available for the matcher.
+	private final BagInterface<Spectrum> allSpec = new ArrayBag<>();
 
 	/**
-	 * Adds a reference spectrum to both indexes. A medicine can have multiple
-	 * reference spectrum.
+	 * Registers a reference spectrum and indexes its supplied main peak.
 	 *
-	 * @param medName  the name of the medicine
+	 * @param medName  the medicine name to use for lookup
 	 * @param mainPeak the main peak position in inverse centimeters
 	 * @param spectrum the reference spectrum to store
-	 * @throws NullPointerException if the medicine name or spectrum is null
+	 * @throws NullPointerException  if the medicine name or spectrum is null
+	 * @throws IllegalStateException if the library is full
 	 */
 	public void addSpec(String medName, double mainPeak, Spectrum spectrum) {
+		addByMed(medName, spectrum);
+		byMainPeak.insert(mainPeak, spectrum);
+	}
+
+	/**
+	 * Registers a reference spectrum using the name. Is available for name lookup
+	 * and matching.
+	 *
+	 * @param spectrum the reference spectrum to store
+	 * @throws NullPointerException  if the spectrum is null
+	 * @throws IllegalStateException if the library is full
+	 */
+	public void addSpec(Spectrum spectrum) {
+		if (spectrum == null) {
+			throw new NullPointerException("spectrum");
+		}
+
+		addByMed(spectrum.getName(), spectrum);
+	}
+
+	/**
+	 * Registers a spectrum in the medicine index and the complete collection.
+	 *
+	 * @param medName  the medicine name to use for lookup
+	 * @param spectrum the reference spectrum to store
+	 */
+	public void addByMed(String medName, Spectrum spectrum) {
 		if (spectrum == null) {
 			throw new NullPointerException("spectrum");
 		}
 
 		LinkedBag<Spectrum> spec = byMedName.get(medName);
+
+		if (!allSpec.add(spectrum)) {
+			throw new IllegalStateException("Library is full.");
+		}
+
 		if (spec == null) {
 			spec = new LinkedBag<>();
 			byMedName.put(medName, spec);
 		}
+
 		spec.add(spectrum);
-		byMainPeak.insert(mainPeak, spectrum);
+	}
+
+	/**
+	 * Gets a separate bag for a matcher to use as its reference collection.
+	 *
+	 * @return a new bag containing every registered reference spectrum
+	 */
+	public BagInterface<Spectrum> getAllSpec() {
+		BagInterface<Spectrum> results = new ArrayBag<>();
+		Object[] entries = allSpec.toArray();
+
+		for (int i = 0; i < entries.length; i++) {
+			results.add((Spectrum) entries[i]);
+		}
+		return results;
 	}
 
 	/**
@@ -110,6 +159,38 @@ public class Library {
 		byName.remove(aspirinA);
 		if (library.findByMedicine("Aspirin").getCurrentSize() != 2) {
 			throw new AssertionError("Removing a result changed the library");
+		}
+
+		// Check the new overload with a spectrum that has a peak at 510.
+		Spectrum aspirinC = new Spectrum("Aspirin", "Device C");
+		aspirinC.addPeak(510.0);
+		library.addSpec(aspirinC);
+
+		BagInterface<Spectrum> updatedByName = library.findByMedicine("Aspirin");
+		if (updatedByName.getCurrentSize() != 3 || !updatedByName.contains(aspirinC)) {
+			throw new AssertionError("Expected three Aspirin spectra");
+		} // end if
+
+		// A spectrum is indexed by main peak only when the caller supplies one.
+		BagInterface<Spectrum> updatedByPeak = library.findByMainPeak(510.0, 510.0);
+		if (updatedByPeak.getCurrentSize() != 2 || updatedByPeak.contains(aspirinC)) {
+			throw new AssertionError("Expected only explicitly indexed peaks");
+		} // end if
+
+		BagInterface<Spectrum> all = library.getAllSpec();
+		if (all.getCurrentSize() != 4 || !all.contains(aspirinA) || !all.contains(aspirinB) || !all.contains(ibuprofen)
+				|| !all.contains(aspirinC)) {
+			throw new AssertionError("Expected all four reference spectra");
+		}
+
+		// The returned bag can be changed independently.
+		all.remove(aspirinC);
+		if (library.getAllSpec().getCurrentSize() != 4) {
+			throw new AssertionError("Removing a result changed the library");
+		}
+
+		if (!new Library().getAllSpec().isEmpty()) {
+			throw new AssertionError("Expected an empty reference library");
 		}
 
 		System.out.println("All Library tests passed.");

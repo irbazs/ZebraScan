@@ -94,7 +94,8 @@ public class BinarySearchTree<K extends Comparable<K>, V> implements SearchTreeI
 		System.out.println(tree.root.right.key); // 525
 		System.out.println(tree.root.right.left.value); // Spectrum D
 
-		for (Object match : tree.rangeSearch(510, 510).toArray()) {
+		Object[] matches = tree.rangeSearch(510, 510).toArray();
+		for (Object match : matches) {
 			System.out.println(match);
 		} // Spectrum D, Spectrum A
 

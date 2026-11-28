@@ -7,7 +7,7 @@ package zebrascan.adt;
  * @param <K> the type of keys
  * @param <V> the type of values
  */
-public class HashTable<K, V> implements DictionaryInterface<K, V> {
+public class HashedDictionary<K, V> implements DictionaryInterface<K, V> {
 
 	private int size;
 	private static final int INITIAL_CAPACITY = 16;
@@ -151,7 +151,7 @@ public class HashTable<K, V> implements DictionaryInterface<K, V> {
 
 	public static void main(String[] args) {
 		// tests
-		DictionaryInterface<String, Integer> table = new HashTable<>();
+		DictionaryInterface<String, Integer> table = new HashedDictionary<>();
 
 		table.put("Aa", 10);
 		table.put("BB", 20);
