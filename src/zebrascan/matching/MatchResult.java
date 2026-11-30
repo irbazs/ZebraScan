@@ -3,7 +3,7 @@ package zebrascan.matching;
 /**
  * Stores a medicine name and its match score.
  */
-public class MatchResult {
+public class MatchResult implements Comparable<MatchResult> {
 
 	private final String medName;
 	private final double score;
@@ -36,6 +36,26 @@ public class MatchResult {
 	 */
 	public double getScore() {
 		return score;
+	}
+
+	/**
+	 * Compares two results by score, so a higher score means a bigger result.
+	 *
+	 * @param other the result to compare with
+	 * @return a negative number, zero, or a positive number if this score is
+	 *         lower than, equal to, or higher than the other score
+	 */
+	@Override
+	public int compareTo(MatchResult other) {
+		return Double.compare(score, other.score);
+	}
+
+	/**
+	 * @return the result as text, for example "Paracetamol (100%)"
+	 */
+	@Override
+	public String toString() {
+		return medName + " (" + Math.round(score * 100) + "%)";
 	}
 
 }
