@@ -28,7 +28,7 @@ public interface DictionaryInterface<K, V> {
 	/**
 	 * Checks if the key exists.
 	 * 
-	 * @param key
+	 * @param key the non-null key to look up
 	 * @return True if key exists, False otherwise
 	 */
 	boolean isContainsKey(K key);

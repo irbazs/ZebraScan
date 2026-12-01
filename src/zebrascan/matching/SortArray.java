@@ -1,10 +1,12 @@
 package zebrascan.matching;
 
-/**
- * Sorts match results by score using selection sort.
- */
 public class SortArray {
 
+	/**
+	 * Sorts match results by score using selection sort.
+	 * 
+	 * @param result the array of match results to sort in place
+	 */
 	public static void selectionSort(MatchResult[] result) {
 		if (result == null) {
 			throw new NullPointerException("result");
@@ -29,16 +31,5 @@ public class SortArray {
 		}
 	}
 
-	public static void main(String[] args) {
-		// test
-		MatchResult[] results = { new MatchResult("Aspirin", 0.72), new MatchResult("Ibuprofen", 0.95),
-				new MatchResult("Paracetamol", 0.83) };
-
-		SortArray.selectionSort(results);
-
-		for (MatchResult result : results) {
-			System.out.println(result.getMedName() + " " + result.getScore());
-		}
-	}
 
 }

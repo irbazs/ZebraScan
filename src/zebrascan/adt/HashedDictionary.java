@@ -149,24 +149,4 @@ public class HashedDictionary<K, V> implements DictionaryInterface<K, V> {
 		}
 	}
 
-	public static void main(String[] args) {
-		// tests
-		DictionaryInterface<String, Integer> table = new HashedDictionary<>();
-
-		table.put("Aa", 10);
-		table.put("BB", 20);
-		System.out.println(table.get("Aa")); // 10
-		System.out.println(table.get("BB")); // 20
-
-		table.put("Aa", 30);
-		System.out.println(table.get("Aa")); // 30
-		System.out.println(table.size()); // 2
-
-		for (int i = 0; i < 20; i++) {
-			table.put("key-" + i, i);
-		}
-		System.out.println(table.get("BB")); // 20
-		System.out.println(table.size());// 22
-
-	}
 }

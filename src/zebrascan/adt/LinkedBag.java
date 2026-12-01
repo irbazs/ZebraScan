@@ -23,24 +23,33 @@ public class LinkedBag<T> implements BagInterface<T> {
 	 * Adds an entry to the front of the linked chain.
 	 *
 	 * @param value the entry to add
-	 * @return true after the entry is added
-	 * @throws NullPointerException if the value is null
+	 * @return true after the value is added, false if value is null
 	 */
 	@Override
 	public boolean add(T value) {
 		if (value == null) {
-			throw new NullPointerException("value");
+			return false;
 		}
 		head = new Node<>(value, head);
 		size++;
 		return true;
 	}
 
+	/**
+	 * Gets the number of entries currently stored in this bag.
+	 *
+	 * @return the number of entries in this bag
+	 */
 	@Override
 	public int getCurrentSize() {
 		return size;
 	}
 
+	/**
+	 * Checks whether this bag is empty.
+	 *
+	 * @return true if this bag has no entries, or false otherwise
+	 */
 	@Override
 	public boolean isEmpty() {
 		return size == 0;
@@ -79,7 +88,7 @@ public class LinkedBag<T> implements BagInterface<T> {
 	 * Counts how many times an item is in the bag
 	 * 
 	 * @param value The item to count
-	 * @return How many times anEntry is in the bag (0 if null)
+	 * @return How many times value is in the bag (0 if null)
 	 */
 	@Override
 	public int getFrequencyOf(T value) {
@@ -97,7 +106,7 @@ public class LinkedBag<T> implements BagInterface<T> {
 	 * Checks if the bag has a given item
 	 * 
 	 * @param value The item to look for
-	 * @return True if the bag has anEntry, false if not
+	 * @return True if the bag has value, false if not
 	 */
 	@Override
 	public boolean contains(T value) {
@@ -114,7 +123,7 @@ public class LinkedBag<T> implements BagInterface<T> {
 	/**
 	 * Gets all the items in the bag
 	 * 
-	 * @return A new array with the items (a copy, not the real array)
+	 * @return a new array containing the entries in the bag
 	 */
 	@Override
 	public T[] toArray() {
