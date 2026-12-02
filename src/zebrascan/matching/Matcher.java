@@ -133,20 +133,64 @@ public class Matcher
       return results;
    } // end rankAll
 
-   /** Decides if a pill is real, possibly fake, or unknown from its top matches
-       @param topMatches  The results from findTopMatches, best first
-       @return  REAL, POSSIBLY_FAKE, or UNKNOWN */
-   public static String getVerdict(MatchResult[] topMatches)
-   {
-      if (topMatches == null || topMatches.length == 0 || topMatches[0] == null)
-         return UNKNOWN;
+   /** Scores a scan against the medicine its label says it is.
+   Uses the library's hash table (findByMedicine) to find that medicine fast
+   @param scan     The scan to check (should already be translated)
+   @param medName  The medicine name on the label
+   @return  The best score for that medicine, or null if it is not in the library
+   @throws IllegalArgumentException if scan or medName is null */
+public MatchResult checkLabel(Spectrum scan, String medName)
+{
+  if (scan == null || medName == null)
+     throw new IllegalArgumentException("Scan and medicine name can't be null");
 
-      double best = topMatches[0].getScore();
-      if (best >= REAL_THRESHOLD)
-         return REAL;
-      else if (best >= FAKE_THRESHOLD)
-         return POSSIBLY_FAKE;
-      else
-         return UNKNOWN;
-   } // end getVerdict
+  Object[] references = library.findByMedicine(medName).toArray();
+  if (references.length == 0)
+     return null;
+
+  double best = 0.0;
+  for (int index = 0; index < references.length; index++)
+     best = Math.max(best, score(scan, (Spectrum) references[index]));
+  return new MatchResult(medName, best);
+} // end checkLabel
+
+/** Decides the verdict when we know what the label says.
+   If the pill matches its label it is real. If it only partly matches,
+   or it clearly matches a different medicine, it is possibly fake
+   @param labelResult  The result from checkLabel (null if the label is not in the library)
+   @param topMatches   The results from findTopMatches, best first
+   @return  REAL, POSSIBLY_FAKE, or UNKNOWN */
+public static String getLabelVerdict(MatchResult labelResult, MatchResult[] topMatches)
+{
+  if (labelResult == null)
+     return UNKNOWN;
+
+  double labelScore = labelResult.getScore();
+  if (labelScore >= REAL_THRESHOLD)
+     return REAL;
+  if (labelScore >= FAKE_THRESHOLD)
+     return POSSIBLY_FAKE;
+
+  // the label doesn't match, but the pill is clearly some other medicine
+  if (REAL.equals(getVerdict(topMatches)))
+     return POSSIBLY_FAKE;
+  return UNKNOWN;
+} // end getLabelVerdict
+
+/** Decides if a pill is real, possibly fake, or unknown from its top matches
+   @param topMatches  The results from findTopMatches, best first
+   @return  REAL, POSSIBLY_FAKE, or UNKNOWN */
+public static String getVerdict(MatchResult[] topMatches)
+{
+  if (topMatches == null || topMatches.length == 0 || topMatches[0] == null)
+     return UNKNOWN;
+
+  double best = topMatches[0].getScore();
+  if (best >= REAL_THRESHOLD)
+     return REAL;
+  else if (best >= FAKE_THRESHOLD)
+     return POSSIBLY_FAKE;
+  else
+     return UNKNOWN;
+} // end getVerdict
 } // end Matcher
