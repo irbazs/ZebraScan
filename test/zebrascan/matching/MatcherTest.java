@@ -126,4 +126,36 @@ public class MatcherTest
       Matcher matcher = new Matcher(makeLibrary());
       assertThrows(IllegalArgumentException.class, () -> matcher.findTopMatches(null));
    } // end nullScanThrows
+   
+   @Test
+   public void labelMatchesIsReal()
+   {
+         Matcher matcher = new Matcher(makeLibrary());
+         Spectrum scan = make("Paracetamol", "Standard", 797, 858, 1236, 1324, 1560, 1611, 1649);
+         MatchResult label = matcher.checkLabel(scan, "Paracetamol");
+         assertEquals(1.0, label.getScore(), 0.0001);
+         assertEquals(Matcher.REAL,
+                      Matcher.getLabelVerdict(label, matcher.findTopMatches(scan)));
+   } // end labelMatchesIsReal
+
+      @Test
+      public void wrongLabelIsPossiblyFake()
+      {
+         Matcher matcher = new Matcher(makeLibrary());
+         Spectrum scan = make("Paracetamol", "Standard", 797, 858, 1236, 1324, 1560, 1611, 1649);
+         MatchResult label = matcher.checkLabel(scan, "Aspirin");
+         assertEquals(Matcher.POSSIBLY_FAKE,
+                      Matcher.getLabelVerdict(label, matcher.findTopMatches(scan)));
+      } // end wrongLabelIsPossiblyFake
+
+      @Test
+      public void labelNotInLibraryIsUnknown()
+      {
+         Matcher matcher = new Matcher(makeLibrary());
+         Spectrum scan = make("A", "Standard", 500);
+         assertNull(matcher.checkLabel(scan, "Vitamin C"));
+         assertEquals(Matcher.UNKNOWN,
+                      Matcher.getLabelVerdict(null, matcher.findTopMatches(scan)));
+      } // end labelNotInLibraryIsUnknown
 } // end MatcherTest
+
