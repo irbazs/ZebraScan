@@ -4,7 +4,7 @@ import zebrascan.adt.*;
 import zebrascan.model.Spectrum;
 
 /**
- * Stores reference spectra and indexes them by medicine name and main peak
+ * Stores reference spectra and indexes them by medicine name
  * position.
  */
 public class Library {
