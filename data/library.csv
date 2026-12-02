@@ -1,5 +1,8 @@
 # name,device,peaks...
-# Main Raman peaks reported in published studies (sources on the slides)
+# Main Raman peaks from published studies (sources on the slides)
 Paracetamol,Standard,797,858,1236,1324,1560,1611,1649
-Aspirin,Standard,540,649,1043,1608
-Ibuprofen,Standard,819,1339,1457,1609
+Aspirin,Standard,1045,1159,1194,1606
+Ibuprofen,Standard,1009,1116,1180,1207,1606
+Diclofenac,Standard,720,861,1045,1073,1159,1236,1250,1578,1606
+Ketoprofen,Standard,704,1002,1031,1138,1194,1598
+Naproxen,Standard,524,748,961,1168,1178,1420,1485,1629
