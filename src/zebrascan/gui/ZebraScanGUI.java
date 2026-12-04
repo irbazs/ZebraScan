@@ -2,6 +2,7 @@ package zebrascan.gui;
 
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Cursor;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -47,6 +48,11 @@ public class ZebraScanGUI extends JFrame
    private static final String[] DEVICES = { "Device A", "Device B", Matcher.STANDARD };
    private static final String NO_LABEL = "(no label)";
    private static final int TIMING_RUNS = 3;
+   
+   // names of the two pages in the window
+   private static final String WELCOME_PAGE = "welcome";
+   private static final String GUIDE_PAGE = "guide";
+   private static final String MAIN_PAGE = "main";
 
    private static final Color REAL_COLOR = new Color(30, 130, 60);
    private static final Color FAKE_COLOR = new Color(200, 110, 0);
@@ -65,6 +71,7 @@ public class ZebraScanGUI extends JFrame
    private final JButton translateButton = new JButton("Translate");
    private final JButton checkButton = new JButton("Check");
    private final JButton speedButton = new JButton("Speed chart");
+   private final JButton guideButton = new JButton("Guide");
 
    private final JLabel scanLabel = new JLabel("No scan loaded");
    private final JLabel verdictLabel = new JLabel("-", JLabel.CENTER);
@@ -72,6 +79,7 @@ public class ZebraScanGUI extends JFrame
    private final JTextArea topArea = new JTextArea(6, 22);
    private final JTextArea allArea = new JTextArea(6, 22);
    private final SpectrumPanel spectrumPanel = new SpectrumPanel();
+   private final CardLayout pages = new CardLayout();   // switches between the two pages
 
    /** Makes the window and loads the library */
    public ZebraScanGUI()
@@ -151,6 +159,7 @@ public class ZebraScanGUI extends JFrame
       controls.add(labelBox);
       controls.add(checkButton);
       controls.add(speedButton);
+      controls.add(guideButton);
 
       JPanel top = new JPanel(new GridLayout(2, 1));
       top.add(controls);
@@ -187,13 +196,39 @@ public class ZebraScanGUI extends JFrame
       JLabel status = new JLabel("Library: " + librarySize + " medicines from " + LIBRARY_FILE);
       status.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 0));
 
-      setLayout(new BorderLayout(5, 5));
-      add(top, BorderLayout.NORTH);
-      add(spectrumPanel, BorderLayout.CENTER);
-      add(result, BorderLayout.EAST);
-      add(status, BorderLayout.SOUTH);
+      JPanel mainPage = new JPanel(new BorderLayout(5, 5));
+      mainPage.add(top, BorderLayout.NORTH);
+      mainPage.add(spectrumPanel, BorderLayout.CENTER);
+      mainPage.add(result, BorderLayout.EAST);
+      mainPage.add(status, BorderLayout.SOUTH);
+      // welcome page -> Start -> guide page -> Start checking -> main page
+      setLayout(pages);
+      add(new WelcomePanel(this::showGuidePage), WELCOME_PAGE);
+      add(new GuidePanel(this::showWelcomePage, this::showMainPage), GUIDE_PAGE);
+      add(mainPage, MAIN_PAGE);
+      pages.show(getContentPane(), WELCOME_PAGE);
    } // end buildLayout
 
+   /** Shows the welcome page */
+   public void showWelcomePage()
+   {
+      pages.show(getContentPane(), WELCOME_PAGE);
+   } // end showWelcomePage
+
+   /** Shows the guide page */
+   public void showGuidePage()
+   {
+      pages.show(getContentPane(), GUIDE_PAGE);
+   } // end showGuidePage
+   
+
+   /** Shows the main page where scans are checked */
+   public void showMainPage()
+   {
+      pages.show(getContentPane(), MAIN_PAGE);
+   } // end showMainPage
+   
+   /** Shows the main page where scans are checked */
    // connects each button to its method
    private void addListeners()
    {
@@ -201,6 +236,7 @@ public class ZebraScanGUI extends JFrame
       translateButton.addActionListener(e -> translateScan());
       checkButton.addActionListener(e -> runMatch());
       speedButton.addActionListener(e -> showSpeedChart());
+      guideButton.addActionListener(e -> showGuidePage());
    } // end addListeners
 
    /** Lets the user pick a CSV file and loads the first scan in it */
